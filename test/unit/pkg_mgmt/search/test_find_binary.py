@@ -1,7 +1,4 @@
 from pathlib import Path
-from test.unit.pkg_mgmt.utils import (
-    create_tools_for_binary_type,
-)
 
 import pytest
 
@@ -15,6 +12,9 @@ from exasol.exaslpm.pkg_mgmt.constants import MICROMAMBA_PATH
 from exasol.exaslpm.pkg_mgmt.search.find_in_build_steps import (
     BinaryType,
     find_binary,
+)
+from test.unit.pkg_mgmt.utils import (
+    create_tools_for_binary_type,
 )
 
 TEST_BINARY_PATH = Path("some_binary_path")

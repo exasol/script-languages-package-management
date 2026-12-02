@@ -1,5 +1,4 @@
 import pathlib
-from test.unit.cli.cli_runner import CliRunner
 from unittest import mock
 from unittest.mock import MagicMock
 
@@ -8,6 +7,7 @@ from _pytest.monkeypatch import MonkeyPatch
 
 import exasol.exaslpm.cli as cli
 import exasol.exaslpm.cli.export_variables as export_variables_mod
+from test.unit.cli.cli_runner import CliRunner
 
 
 @pytest.fixture

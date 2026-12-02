@@ -1,9 +1,9 @@
 from pathlib import Path
-from test.integration.validate_bazel import validate_bazel
 
 import pytest
 
 from exasol.exaslpm.model.serialization import to_yaml_str
+from test.integration.validate_bazel import validate_bazel
 
 pytestmark = pytest.mark.via_binary
 

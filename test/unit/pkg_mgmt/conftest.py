@@ -1,9 +1,4 @@
 from pathlib import Path
-from test.unit.pkg_mgmt.context import (
-    FileDownloaderMock,
-    HistoryFileManagerMock,
-    TempFileProviderMock,
-)
 from unittest.mock import MagicMock
 
 import pytest
@@ -15,6 +10,11 @@ from exasol.exaslpm.pkg_mgmt.context.cmd_executor import (
 from exasol.exaslpm.pkg_mgmt.context.cmd_logger import CommandLogger
 from exasol.exaslpm.pkg_mgmt.context.context import Context
 from exasol.exaslpm.pkg_mgmt.context.file_access import FileAccess
+from test.unit.pkg_mgmt.context import (
+    FileDownloaderMock,
+    HistoryFileManagerMock,
+    TempFileProviderMock,
+)
 
 
 @pytest.fixture

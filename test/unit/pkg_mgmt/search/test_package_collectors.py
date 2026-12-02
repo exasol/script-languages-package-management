@@ -1,5 +1,3 @@
-from test.unit.pkg_mgmt.utils import _named_params
-
 import pytest
 import yaml
 
@@ -20,6 +18,7 @@ from exasol.exaslpm.pkg_mgmt.search.package_collectors import (
     collect_conda_packages,
     collect_pip_packages,
 )
+from test.unit.pkg_mgmt.utils import _named_params
 
 
 def yaml_to_package_file_config(yml: str) -> PackageFile:

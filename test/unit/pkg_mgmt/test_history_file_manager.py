@@ -1,17 +1,17 @@
 import contextlib
 import re
 from copy import deepcopy
-from test.unit.test_data import (
-    TEST_BUILD_STEP,
-    TEST_BUILD_STEP_2,
-    TEST_BUILD_STEP_3,
-)
 
 import pytest
 
 from exasol.exaslpm.model.package_file_config import BuildStep
 from exasol.exaslpm.pkg_mgmt.context.history_file_manager import HistoryFileManager
 from exasol.exaslpm.pkg_mgmt.package_file_session import PackageFileSession
+from test.unit.test_data import (
+    TEST_BUILD_STEP,
+    TEST_BUILD_STEP_2,
+    TEST_BUILD_STEP_3,
+)
 
 
 @pytest.fixture

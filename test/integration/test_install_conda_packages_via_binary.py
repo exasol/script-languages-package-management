@@ -1,7 +1,8 @@
 from pathlib import Path
-from test.integration.package_utils import ContainsCondaPackages
 
 import pytest
+
+from test.integration.package_utils import ContainsCondaPackages
 
 pytestmark = pytest.mark.via_binary
 

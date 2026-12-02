@@ -1,13 +1,13 @@
 import copy
+
+import pytest
+
+from exasol.exaslpm.model.package_file_config import Package
 from test.unit.model.build_test_matrix import (
     MatrixTestSetItem,
     build_test_matrix,
     package_without_version,
 )
-
-import pytest
-
-from exasol.exaslpm.model.package_file_config import Package
 
 
 @pytest.mark.parametrize(

@@ -1,5 +1,10 @@
 from collections.abc import Iterator
 from pathlib import Path
+
+import pytest
+
+from exasol.exaslpm.pkg_mgmt.context.context import Context
+from exasol.exaslpm.pkg_mgmt.context.history_file_manager import HistoryFileManager
 from test.integration.cli_helper import CliHelper
 from test.integration.docker_test_environment.docker_command_executor import (
     DockerCommandExecutor,
@@ -21,11 +26,6 @@ from test.integration.docker_test_environment.docker_test_image_builder import (
     DockerTestImageBuilder,
 )
 from test.integration.docker_test_environment.test_logger import TestLogger
-
-import pytest
-
-from exasol.exaslpm.pkg_mgmt.context.context import Context
-from exasol.exaslpm.pkg_mgmt.context.history_file_manager import HistoryFileManager
 
 pytest_plugins = ["test.integration.package_fixtures"]
 
