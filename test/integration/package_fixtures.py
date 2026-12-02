@@ -1,3 +1,4 @@
+import platform
 from copy import deepcopy
 from pathlib import Path
 
@@ -25,47 +26,96 @@ from exasol.exaslpm.model.package_file_config import (
     Tools,
     ValidationConfig,
 )
+from test.integration.export_variables_common import PreparedVariables
 
 APT_PACKAGE_DEFS = {
-    "24.04": {
-        "wget": AptPackage(name="wget", version="1.21.4-1ubuntu4.1"),
-        "curl": AptPackage(name="curl", version="8.5.0-2ubuntu10.6"),
-        "coreutils": AptPackage(name="coreutils", version="9.4-3ubuntu6.1"),
+    "26.04": {
+        "locales": AptPackage(name="locales", version="2.43-2ubuntu*"),
+        "wget": AptPackage(name="wget", version="1.25.0-2ubuntu*"),
+        "curl": AptPackage(name="curl", version="8.18.0-1ubuntu*"),
+        "tree": AptPackage(name="tree", version="2.3.1*"),
+        "binutils": AptPackage(name="binutils", version="2.46*"),
+        "coreutils": AptPackage(name="coreutils", version="9.5-1ubuntu*"),
         "libsmbclient-dev": AptPackage(
-            name="libsmbclient-dev", version="2:4.19.5+dfsg-4ubuntu9.4"
+            name="libsmbclient-dev", version="2:4.23.6+dfsg-1ubuntu*"
         ),
         "bzip2": AptPackage(
             name="bzip2",
-            version="1.0.8-5.1build0.1",
+            version="1.0.8-*",
         ),
-        "ca-certificates": AptPackage(name="ca-certificates", version="20240203"),
-        "build-essential": AptPackage(name="build-essential", version="12.10ubuntu1"),
-        "git": AptPackage(name="git", version="1:2.43.0-1ubuntu7.3"),
+        "ca-certificates": AptPackage(
+            name="ca-certificates", version="20261130ubuntu0.26.04.1"
+        ),
+        "build-essential": AptPackage(name="build-essential", version="12.12ubuntu*"),
+        "git": AptPackage(name="git", version="1:2.53.0-1ubuntu*"),
+        # No CRAN-maintained R packages have been released for 26.04 yet
+        "r-base-core": AptPackage(
+            name="r-base-core",
+            version="4.5.2-1ubuntu*",
+        ),
+        "r-base-core_ubuntu": AptPackage(
+            name="r-base-core",
+            version="4.5.2-1ubuntu*",
+        ),
+        "python3-dev": AptPackage(name="python3-dev", version="3.14.3*"),
+    },
+    "24.04": {
+        "locales": AptPackage(name="locales", version="2.39-0ubuntu*"),
+        "wget": AptPackage(name="wget", version="1.21.4-1ubuntu*"),
+        "curl": AptPackage(name="curl", version="8.5.0-2ubuntu*"),
+        "tree": AptPackage(name="tree", version="2.1.1*"),
+        "binutils": AptPackage(name="binutils", version="2.42*"),
+        "coreutils": AptPackage(name="coreutils", version="9.4-3ubuntu*"),
+        "libsmbclient-dev": AptPackage(
+            name="libsmbclient-dev", version="2:4.19.5+dfsg-4ubuntu*"
+        ),
+        "bzip2": AptPackage(
+            name="bzip2",
+            version="1.0.8-*",
+        ),
+        "ca-certificates": AptPackage(
+            name="ca-certificates", version="20261130ubuntu0.24.04.1"
+        ),
+        "build-essential": AptPackage(name="build-essential", version="12.10ubuntu*"),
+        "git": AptPackage(name="git", version="1:2.43.0-1ubuntu*"),
         "r-base-core": AptPackage(
             name="r-base-core",
             version="4.5.2-1.2404.0",
         ),
+        "r-base-core_ubuntu": AptPackage(
+            name="r-base-core",
+            version="4.3.3-2build*",
+        ),
+        "python3-dev": AptPackage(name="python3-dev", version="3.12.3*"),
     },
     "22.04": {
-        "wget": AptPackage(name="wget", version="1.21.2-2ubuntu1.1"),
-        "curl": AptPackage(name="curl", version="7.81.0-1ubuntu1.21"),
-        "coreutils": AptPackage(name="coreutils", version="8.32-4.1ubuntu1.2"),
+        "locales": AptPackage(name="locales", version="2.35-0ubuntu*"),
+        "wget": AptPackage(name="wget", version="1.21.2-2ubuntu*"),
+        "curl": AptPackage(name="curl", version="7.81.0-1ubuntu*"),
+        "tree": AptPackage(name="tree", version="2.0.2*"),
+        "binutils": AptPackage(name="binutils", version="2.38*"),
+        "coreutils": AptPackage(name="coreutils", version="8.32-4.1ubuntu*"),
         "libsmbclient-dev": AptPackage(
-            name="libsmbclient-dev", version="2:4.15.13+dfsg-0ubuntu1.10"
+            name="libsmbclient-dev", version="2:4.15.13+dfsg-0ubuntu*"
         ),
         "bzip2": AptPackage(
             name="bzip2",
-            version="1.0.8-5build1",
+            version="1.0.8-*",
         ),
         "ca-certificates": AptPackage(
-            name="ca-certificates", version="20240203~22.04.1"
+            name="ca-certificates", version="20261130ubuntu0.22.04.1"
         ),
-        "build-essential": AptPackage(name="build-essential", version="12.9ubuntu3"),
-        "git": AptPackage(name="git", version="1:2.34.1-1ubuntu1.15"),
+        "build-essential": AptPackage(name="build-essential", version="12.9ubuntu*"),
+        "git": AptPackage(name="git", version="1:2.34.1-1ubuntu*"),
         "r-base-core": AptPackage(
             name="r-base-core",
             version="4.5.2-1.2204.0",
         ),
+        "r-base-core_ubuntu": AptPackage(
+            name="r-base-core",
+            version="4.1.2-1ubuntu*",
+        ),
+        "python3-dev": AptPackage(name="python3-dev", version="3.10.6*"),
     },
 }
 
@@ -89,6 +139,7 @@ def apt_package_file_content(
                         name="phase_1",
                         apt=AptPackages(
                             packages=[
+                                apt_package_with_version["locales"],
                                 apt_package_with_version["wget"],
                                 apt_package_with_version["curl"],
                             ]
@@ -102,7 +153,10 @@ def apt_package_file_content(
                     Phase(
                         name="phase_1",
                         apt=AptPackages(
-                            packages=[apt_package_with_version["coreutils"]]
+                            packages=[
+                                apt_package_with_version["locales"],
+                                apt_package_with_version["coreutils"],
+                            ]
                         ),
                     )
                 ],
@@ -114,10 +168,65 @@ def apt_package_file_content(
 @pytest.fixture
 def python_version(ubuntu_version) -> str:
     python_versions = {
-        "24.04": "python3.12",
         "22.04": "python3.10",
+        "24.04": "python3.12",
+        "26.04": "python3.14",
     }
     return python_versions[ubuntu_version]
+
+
+@pytest.fixture
+def apt_pkg_file_wildcard(
+    apt_package_with_version: dict[str, AptPackage],
+) -> PackageFile:
+    return PackageFile(
+        build_steps=[
+            BuildStep(
+                name="build_step_1",
+                phases=[
+                    Phase(
+                        name="phase_1",
+                        apt=AptPackages(
+                            packages=[
+                                apt_package_with_version["locales"],
+                                apt_package_with_version["tree"],
+                                apt_package_with_version["binutils"],
+                            ]
+                        ),
+                    )
+                ],
+            ),
+        ]
+    )
+
+
+@pytest.fixture
+def apt_pkg_file_no_doc(
+    apt_package_with_version: dict[str, AptPackage],
+) -> PackageFile:
+    """
+    Both curl and locales are needed.
+    `exaslpm` calls `locale-gen`; hence locales needs to be installed.
+    locales doesn't have man pages; hence curl needs to be installed.
+    """
+    return PackageFile(
+        build_steps=[
+            BuildStep(
+                name="build_step_1",
+                phases=[
+                    Phase(
+                        name="phase_1",
+                        apt=AptPackages(
+                            packages=[
+                                apt_package_with_version["locales"],
+                                apt_package_with_version["curl"],
+                            ],
+                        ),
+                    )
+                ],
+            ),
+        ]
+    )
 
 
 @pytest.fixture(
@@ -132,7 +241,12 @@ def pip(request, ubuntu_version) -> Pip:
 
 
 @pytest.fixture
-def pip_package_file_content(request, python_version, pip) -> PackageFile:
+def pip_package_file_content(
+    request,
+    python_version,
+    pip,
+    apt_package_with_version: dict[str, AptPackage],
+) -> PackageFile:
 
     return PackageFile(
         build_steps=[
@@ -144,6 +258,7 @@ def pip_package_file_content(request, python_version, pip) -> PackageFile:
                         name="phase_1",
                         apt=AptPackages(
                             packages=[
+                                apt_package_with_version["locales"],
                                 AptPackage(name=f"{python_version}-dev"),
                                 AptPackage(name="git"),
                                 AptPackage(name="ca-certificates"),
@@ -192,6 +307,50 @@ def pip_packages_file_content() -> PackageFile:
 
 
 @pytest.fixture
+def conda_pip_packages_file_content() -> PackageFile:
+    return PackageFile(
+        build_steps=[
+            BuildStep(
+                name="build_step_3",
+                phases=[
+                    Phase(
+                        name="phase_1",
+                        pip=PipPackages(
+                            packages=[
+                                PipPackage(name="jinja2", version=" >=3.1.6, <4.0.0"),
+                            ]
+                        ),
+                    ),
+                ],
+            ),
+        ]
+    )
+
+
+@pytest.fixture
+def incorrect_pip_packages_file_content() -> PackageFile:
+    return PackageFile(
+        build_steps=[
+            BuildStep(
+                name="build_step_2",
+                phases=[
+                    Phase(
+                        name="phase_1",
+                        pip=PipPackages(
+                            packages=[
+                                PipPackage(
+                                    name="invalid_package", version=" >=3.1.6, <4.0.0"
+                                ),
+                            ]
+                        ),
+                    ),
+                ],
+            ),
+        ]
+    )
+
+
+@pytest.fixture
 def pip_packages_file_content_which_needs_pkg_config(
     apt_package_with_version: dict[str, AptPackage],
 ) -> PackageFile:
@@ -204,6 +363,7 @@ def pip_packages_file_content_which_needs_pkg_config(
                         name="phase_1",
                         apt=AptPackages(
                             packages=[
+                                apt_package_with_version["locales"],
                                 apt_package_with_version["libsmbclient-dev"],
                             ]
                         ),
@@ -235,6 +395,7 @@ def micromamba_file_content(
                         name="phase_1",
                         apt=AptPackages(
                             packages=[
+                                apt_package_with_version["locales"],
                                 apt_package_with_version["bzip2"],
                                 # Need certificates for Conda
                                 apt_package_with_version["ca-certificates"],
@@ -244,6 +405,44 @@ def micromamba_file_content(
                     Phase(
                         name="phase_2",
                         tools=Tools(micromamba=Micromamba(version="2.5.0-1")),
+                    ),
+                ],
+            ),
+        ]
+    )
+
+
+@pytest.fixture
+def conda_python_package_content(
+    apt_package_with_version: dict[str, AptPackage], python_version: str
+) -> PackageFile:
+    PYTHON_CONDA_PKG_VERSIONS = {
+        "python3.10": "=3.10.4",
+        "python3.12": "=3.12.13",
+        "python3.14": "=3.14.6",
+    }
+    return PackageFile(
+        build_steps=[
+            BuildStep(
+                name="build_step_2",
+                phases=[
+                    Phase(
+                        name="phase_1",
+                        conda=CondaPackages(
+                            packages=[
+                                CondaPackage(
+                                    name="python",
+                                    version=PYTHON_CONDA_PKG_VERSIONS[python_version],
+                                ),
+                                CondaPackage(name="git", version="=2.54.0"),
+                            ]
+                        ),
+                    ),
+                    Phase(
+                        name="phase_2",
+                        tools=Tools(
+                            python_binary_path=f"/opt/conda/bin/{python_version}"
+                        ),
                     ),
                 ],
             ),
@@ -263,7 +462,7 @@ def conda_packages_file_content() -> PackageFile:
                         conda=CondaPackages(
                             packages=[CondaPackage(name="mamba", version="=2.3.*")],
                             binary=CondaBinary.Micromamba,
-                            channels={"conda-forge"},
+                            channels=["conda-forge"],
                         ),
                     ),
                     Phase(
@@ -292,6 +491,7 @@ def conda_packages_file_content() -> PackageFile:
                                     build="py314*",
                                 ),
                                 CondaPackage(name="pydantic", version="=2.*"),
+                                CondaPackage(name="bazel", version="=8.8.2"),
                             ],
                             binary=CondaBinary.Conda,
                         ),
@@ -303,7 +503,30 @@ def conda_packages_file_content() -> PackageFile:
 
 
 @pytest.fixture
-def apt_gpg() -> PackageFile:
+def incorrect_conda_packages_file_content() -> PackageFile:
+    return PackageFile(
+        build_steps=[
+            BuildStep(
+                name="build_step_2",
+                phases=[
+                    Phase(
+                        name="phase_1",
+                        conda=CondaPackages(
+                            packages=[
+                                CondaPackage(name="invalid_conda_pkg", version="=2.3.*")
+                            ],
+                            binary=CondaBinary.Micromamba,
+                            channels=["conda-forge"],
+                        ),
+                    ),
+                ],
+            )
+        ]
+    )
+
+
+@pytest.fixture
+def apt_gpg(apt_package_with_version: dict[str, AptPackage]) -> PackageFile:
     return PackageFile(
         build_steps=[
             BuildStep(
@@ -314,6 +537,7 @@ def apt_gpg() -> PackageFile:
                         name="phase_1",
                         apt=AptPackages(
                             packages=[
+                                apt_package_with_version["locales"],
                                 AptPackage(
                                     name="gpg",
                                 ),
@@ -330,7 +554,9 @@ def apt_gpg() -> PackageFile:
 
 
 @pytest.fixture
-def apt_trivy_with_repo() -> PackageFile:
+def apt_trivy_with_repo(
+    apt_package_with_version: dict[str, AptPackage],
+) -> PackageFile:
     return PackageFile(
         build_steps=[
             BuildStep(
@@ -350,6 +576,7 @@ def apt_trivy_with_repo() -> PackageFile:
                                 )
                             },
                             packages=[
+                                apt_package_with_version["locales"],
                                 AptPackage(
                                     name="trivy",
                                 ),
@@ -396,7 +623,10 @@ def apt_r_with_repo(
                         name="phase_1",
                         apt=AptPackages(
                             repos={"cran-r": cran_repo},
-                            packages=[apt_package_with_version["r-base-core"]],
+                            packages=[
+                                apt_package_with_version["locales"],
+                                apt_package_with_version["r-base-core"],
+                            ],
                         ),
                     ),
                 ],
@@ -421,6 +651,7 @@ def packages_r(apt_package_with_version: dict[str, AptPackage]) -> PackageFile:
                         name="phase_2",
                         apt=AptPackages(
                             packages=[
+                                apt_package_with_version["locales"],
                                 apt_package_with_version["build-essential"],
                             ]
                         ),
@@ -446,14 +677,154 @@ def bazel_file_content(apt_package_with_version: dict[str, AptPackage]) -> Packa
                         name="phase_1",
                         apt=AptPackages(
                             packages=[
+                                apt_package_with_version["locales"],
                                 apt_package_with_version["build-essential"],
                                 apt_package_with_version["git"],
                                 apt_package_with_version["ca-certificates"],
                             ],
                         ),
                     ),
-                    Phase(name="phase_2", tools=Tools(bazel=Bazel(version="8.3.1"))),
+                    Phase(name="phase_2", tools=Tools(bazel=Bazel(version="8.8.2"))),
                 ],
             ),
         ]
+    )
+
+
+@pytest.fixture
+def variables_file_content(
+    apt_package_with_version: dict[str, AptPackage],
+) -> tuple[PackageFile, PreparedVariables]:
+    if platform.machine() == "x86_64":
+        expected_java_home = 'export JAVA_HOME="/usr/lib/jvm/java-1.17.0-openjdk-amd64"'
+    else:
+        expected_java_home = 'export JAVA_HOME="/usr/lib/jvm/java-1.17.0-openjdk-arm64"'
+
+    return PackageFile(
+        build_steps=[
+            BuildStep(
+                name="build_step_2",
+                phases=[
+                    Phase(
+                        name="phase_1",
+                        variables={
+                            "JAVA_HOME": "/usr/lib/jvm/java-1.17.0-openjdk-{% if platform == 'x86_64' %}amd64{% else %}arm64{% endif %}"
+                        },
+                    )
+                ],
+            ),
+            BuildStep(
+                name="build_step_3",
+                phases=[
+                    Phase(
+                        name="phase_1",
+                        variables={"PROTOBUF_DIR": "/opt/protobuf"},
+                    )
+                ],
+            ),
+        ]
+    ), PreparedVariables(java_home=expected_java_home)
+
+
+@pytest.fixture
+def cuda_packages_file_content() -> PackageFile:
+    return PackageFile(
+        build_steps=[
+            BuildStep(
+                name="build_step_2",
+                phases=[
+                    Phase(
+                        name="phase_1",
+                        conda=CondaPackages(
+                            packages=[CondaPackage(name="mamba", version="=2.3.*")],
+                            binary=CondaBinary.Micromamba,
+                            channels=["conda-forge"],
+                        ),
+                    ),
+                    Phase(
+                        name="phase_2",
+                        tools=Tools(mamba_binary_path=Path("/opt/conda/bin/mamba")),
+                        variables={"CONDA_OVERRIDE_CUDA": "12.9"},
+                    ),
+                    Phase(
+                        name="phase_3",
+                        conda=CondaPackages(
+                            channels=["conda-forge", "nvidia"],
+                            packages=[
+                                CondaPackage(name="nss", version="=3.100"),
+                                CondaPackage(name="pyarrow", version="=22.0.0"),
+                                CondaPackage(name="libarrow", version="=22.0.0=*cuda"),
+                                CondaPackage(name="cuda-toolkit", version="=12.9.1"),
+                            ],
+                            binary=CondaBinary.Mamba,
+                        ),
+                    ),
+                ],
+            ),
+        ]
+    )
+
+
+@pytest.fixture
+def list_all_installed_packages_file_content(apt_package_with_version) -> PackageFile:
+    return PackageFile(
+        build_steps=[
+            BuildStep(
+                name="build_step_1",
+                phases=[
+                    Phase(
+                        name="apt_package",
+                        apt=AptPackages(
+                            packages=[
+                                apt_package_with_version["locales"],
+                                apt_package_with_version["python3-dev"],
+                                apt_package_with_version["r-base-core_ubuntu"],
+                                apt_package_with_version["bzip2"],
+                                apt_package_with_version["ca-certificates"],
+                            ]
+                        ),
+                    ),
+                    Phase(
+                        name="python",
+                        tools=Tools(python_binary_path=Path(f"/usr/bin/python3")),
+                    ),
+                    Phase(
+                        name="pip",
+                        tools=Tools(
+                            pip=Pip(version="26.1.1", needs_break_system_packages=True)
+                        ),
+                    ),
+                    Phase(
+                        name="pip_package",
+                        pip=PipPackages(
+                            packages=[
+                                PipPackage(name="Jinja2", version=" >=3.1.6, <4.0.0"),
+                            ]
+                        ),
+                    ),
+                    Phase(
+                        name="rscript",
+                        tools=Tools(r_binary_path=Path("/usr/bin/Rscript")),
+                    ),
+                    Phase(
+                        name="r_package",
+                        r=RPackages(
+                            packages=[RPackage(name="poorman", version="0.2.7")]
+                        ),
+                    ),
+                    Phase(
+                        name="micromamba",
+                        tools=Tools(micromamba=Micromamba(version="2.5.0-1")),
+                    ),
+                    Phase(
+                        name="phase_1",
+                        conda=CondaPackages(
+                            packages=[CondaPackage(name="zstd", version="=1.5.7")],
+                            binary=CondaBinary.Micromamba,
+                            channels=["conda-forge"],
+                        ),
+                    ),
+                ],
+            ),
+        ],
     )

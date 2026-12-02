@@ -3,10 +3,11 @@ import subprocess
 import uuid
 from inspect import cleandoc
 from pathlib import Path
-from test.integration.docker_test_environment.docker_test_image import DockerTestImage
-from test.integration.docker_test_environment.exaslpm_info import ExaslpmInfo
 
 import docker
+
+from test.integration.docker_test_environment.docker_test_image import DockerTestImage
+from test.integration.docker_test_environment.exaslpm_info import ExaslpmInfo
 
 
 def _build_binary(target_path: Path, target_exec_bin_name: str):
@@ -14,7 +15,7 @@ def _build_binary(target_path: Path, target_exec_bin_name: str):
         [
             "nox",
             "-s",
-            "build-standalone-binary",
+            "build-binary-in-container",
             "--",
             "--executable-name",
             target_exec_bin_name,
@@ -46,25 +47,18 @@ class DockerTestImageBuilder:
 
     @property
     def _test_dockerfile_content(self) -> str:
-        return cleandoc(
-            f"""
+        return cleandoc(f"""
                 FROM ubuntu:{self.ubuntu_version}
                 ENV DEBIAN_FRONTEND=noninteractive
-                ENV LANG en_US.UTF-8
-                ENV LANGUAGE en_US:en
-                ENV LC_ALL en_US.UTF-8
-                RUN apt-get update && apt-get install -y locales && locale-gen en_US.UTF-8 && update-locale LC_ALL=en_US.UTF-8
-
                 COPY {self.exaslpm_info.executable_name} {self.exaslpm_info.exaslpm_path_in_container} 
-            """
-        )
+            """)
 
     def build(self):
         dockerfile_path = self.build_path / "Dockerfile"
         dockerfile_path.write_text(self._test_dockerfile_content)
         self._build_exaslpm_executable()
 
-        image, build_logs = self.docker_client.images.build(
+        image, _ = self.docker_client.images.build(
             path=str(self.build_path), tag=self._docker_image_tag
         )
         return DockerTestImage(

@@ -19,6 +19,13 @@ import exasol.exaslpm.model.package_file_config_validation as package_file_confi
 CURRENT_VERSION = "1.0.0"
 
 
+class DocOption(Enum):
+    """Enum for package documentation handling options."""
+
+    MINIMIZE = 1
+    SYSTEM_DEFAULT = 2
+
+
 class ValidationConfig(BaseModel):
     version_mandatory: bool = True
 
@@ -27,7 +34,7 @@ class Package(BaseModel):
     name: str
     version: str | None = None
     comment: str | None = None
-    # yaml comments don't survive deserialization when we programatically change this file
+    # yaml comments don't survive deserialization when we programmatically change this file
 
 
 class AptPackage(Package):
@@ -73,6 +80,7 @@ class AptRepo(BaseModel):
 class AptPackages(BaseModel):
     repos: dict[str, AptRepo] | None = None
     packages: list[AptPackage]
+    doc_option: DocOption = DocOption.MINIMIZE
     comment: None | str = None
 
     @overload
@@ -187,7 +195,7 @@ class CondaBinary(Enum):
 
 class CondaPackages(BaseModel):
     # we might need to add later here a Channel class with authentication information for private channels https://docs.conda.io/projects/conda/en/stable/user-guide/configuration/settings.html#config-channels
-    channels: None | set[str] = None
+    channels: None | list[str] = None
     packages: list[CondaPackage]
     binary: CondaBinary = CondaBinary.Micromamba
     comment: None | str = None
@@ -232,6 +240,7 @@ class Pip(BaseModel):
 class Micromamba(BaseModel):
     version: str
     root_prefix: Path = Path("/opt/conda/")
+    env_name: str = "base"
     comment: None | str = None
 
 

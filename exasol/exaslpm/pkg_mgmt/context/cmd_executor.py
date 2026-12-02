@@ -7,7 +7,6 @@ from collections.abc import (
     Iterator,
 )
 from typing import (
-    Any,
     TextIO,
     cast,
 )
@@ -24,13 +23,23 @@ class CommandFailedException(Exception):
 def stream_reader(
     pipe: Iterator[str],
     callback: Callable[[str | bytes], None],
+    exception_list: list[BaseException] | None = None,
 ):
+    invoke_callback = True
     while True:
         try:
             _val = next(pipe)
-            callback(_val)
         except StopIteration:
             return
+        try:
+            if invoke_callback:
+                callback(_val)
+        # Skipping SonarQube's code-smell to not catch BaseException.
+        # We need to catch all unknown exceptions here.
+        except BaseException as exc:  # NOSONAR
+            if exception_list is not None:
+                exception_list.append(exc)
+            invoke_callback = False
 
 
 class CommandResult:
@@ -42,10 +51,10 @@ class CommandResult:
         logger: CommandLogger,
     ):
         """
-        :param fn_ret_code: a function that waits untils the process has stopped and returns the return code. For example, subprocess.open.wait.
+        :param fn_ret_code: a function that waits until the process has stopped and returns the return code. For example, subprocess.open.wait.
         :param stdout: iterable stdout captures
         :param stderr: iterable stderr captures
-        :param logger: a protocol that defines the log singatures
+        :param logger: a protocol that defines the log signature
         """
         self._log = logger
         self._fn_return_code = fn_ret_code
@@ -57,14 +66,27 @@ class CommandResult:
 
     def consume_results(
         self,
-        consume_stdout: Callable[[str | bytes, Any], None],
-        consume_stderr: Callable[[str | bytes, Any], None],
+        consume_stdout: Callable[[str | bytes], None],
+        consume_stderr: Callable[[str | bytes], None],
     ):
+        exception_list_stdout: list[BaseException] = []
+        exception_list_stderr: list[BaseException] = []
+
         read_out = threading.Thread(
-            target=stream_reader, args=(self._stdout, consume_stdout)
+            target=stream_reader,
+            args=(
+                self._stdout,
+                consume_stdout,
+                exception_list_stdout,
+            ),
         )
         read_err = threading.Thread(
-            target=stream_reader, args=(self._stderr, consume_stderr)
+            target=stream_reader,
+            args=(
+                self._stderr,
+                consume_stderr,
+                exception_list_stderr,
+            ),
         )
 
         read_out.start()
@@ -72,6 +94,18 @@ class CommandResult:
         return_code = self.return_code()
         read_out.join()
         read_err.join()
+
+        # Skipping SonarQube. It says exception_list_stdout is always empty.
+        # This is not true. They are populated inside the thread.
+        if exception_list_stdout:  # NOSONAR
+            raise RuntimeError(
+                "Error while consuming stdout"
+            ) from exception_list_stdout[0]
+        if exception_list_stderr:  # NOSONAR
+            raise RuntimeError(
+                "Error while consuming stderr"
+            ) from exception_list_stderr[0]
+
         return return_code
 
     def print_results(self):
@@ -108,8 +142,8 @@ class CommandExecutor:
     ) -> CommandResult:
         """
         :param cmd_args: command with all its options as a list of individual str
+        :param env: environment variables to be set during execution
         :return: The result that can be used to access the results
-        :env: environment variables to be set during execution
         :rtype: CommandResult
         """
         cmd_str = " ".join(cmd_args)

@@ -1,3 +1,4 @@
+# Generated and maintained by the exasol-toolbox.
 name: CD
 
 on:
@@ -8,37 +9,37 @@ on:
       - '!latest'
 
 jobs:
-
-  check-tag-version-job:
+  check-release-tag:
     name: Check Release Tag
-    uses: ./.github/workflows/check-release-tag.yml
+    uses: $/.github/workflows/check-release-tag.yml
     permissions:
       contents: read
 
-  cd-job:
+  build-and-publish:
     needs:
-      - check-tag-version-job
-    name: Continuous Delivery
-    uses: ./.github/workflows/build-and-publish.yml
+      - check-release-tag
+    name: Build & Publish
+    uses: $/.github/workflows/build-and-publish.yml
     permissions:
       contents: write
     secrets:
       PYPI_TOKEN: ${{ secrets.PYPI_TOKEN }}
 
-  standalone-executable:
-    needs: [cd-job]
-    name: Create a standalone linux executable
-    uses: ./.github/workflows/build-executable.yml
-    with:
-      release-tag: ${{ github.ref_name }}
+  cd-extension:
+    name: Extension
+    uses: $/.github/workflows/cd-extension.yml
+    needs:
+      - check-release-tag
+      - build-and-publish
     permissions:
       contents: write
 
+
   publish-docs:
     needs:
-      - cd-job
+      - build-and-publish
     name: Publish Documentation
-    uses: ./.github/workflows/gh-pages.yml
+    uses: $/.github/workflows/gh-pages.yml
     permissions:
       contents: read
       pages: write

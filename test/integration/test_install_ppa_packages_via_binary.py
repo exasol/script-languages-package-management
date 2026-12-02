@@ -1,10 +1,13 @@
 from pathlib import Path
+
+import pytest
+
 from test.integration.package_fixtures import (  # noqa: F401, fixtures to be used
     apt_package_file_content,
 )
 from test.integration.package_utils import ContainsPackages
 
-import pytest
+pytestmark = pytest.mark.via_binary
 
 from exasol.exaslpm.model.serialization import to_yaml_str
 

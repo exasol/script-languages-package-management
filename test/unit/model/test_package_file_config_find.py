@@ -1,13 +1,3 @@
-from test.unit.model.build_test_matrix import (
-    MatrixTestSetItem,
-    build_test_matrix,
-    package_without_version,
-)
-from test.unit.test_data import (
-    TEST_BUILD_STEP,
-    TEST_BUILD_STEP_2,
-)
-
 import pytest
 
 from exasol.exaslpm.model.package_file_config import (
@@ -19,6 +9,17 @@ from exasol.exaslpm.model.package_file_config import (
     Package,
     PackageFile,
     Phase,
+)
+from exasol.exaslpm.model.package_validation_error import PackageFileValidationError
+from test.unit.model.build_test_matrix import (
+    MatrixTestSetItem,
+    build_test_matrix,
+    package_without_version,
+)
+from test.unit.test_data import (
+    TEST_BUILD_STEP,
+    TEST_BUILD_STEP_2,
+    TEST_BUILD_STEP_CONDA_DUPLICATE_CHANNELS,
 )
 
 
@@ -216,18 +217,23 @@ INVALID_PACKAGE_MATRIX = [
 ]
 
 
-@pytest.mark.parametrize(
-    "packages_model, new_package", build_test_matrix(INVALID_PACKAGE_MATRIX)
-)
-def test_find_invalid_pkg_in_model_raises(packages_model, new_package):
+@pytest.mark.parametrize("packages_model, _", build_test_matrix(INVALID_PACKAGE_MATRIX))
+def test_find_invalid_pkg_in_model_raises(packages_model, _):
     with pytest.raises(ValueError, match=r"Package 'invalid package' not found"):
         packages_model.find_package("invalid package")
 
 
-@pytest.mark.parametrize(
-    "packages_model, new_package", build_test_matrix(INVALID_PACKAGE_MATRIX)
-)
-def test_find_invalid_pkg_in_model_returns_none(packages_model, new_package):
+@pytest.mark.parametrize("packages_model, _", build_test_matrix(INVALID_PACKAGE_MATRIX))
+def test_find_invalid_pkg_in_model_returns_none(packages_model, _):
     assert (
         packages_model.find_package("invalid package", raise_if_not_found=False) is None
     )
+
+
+def test_find_duplicate_conda_channel_raises():
+
+    with pytest.raises(
+        PackageFileValidationError,
+        match=r"Conda channels must be unique. Multiple channels were detected: \(\['my-channel-1'\]\)",
+    ):
+        PackageFile(build_steps=[TEST_BUILD_STEP_CONDA_DUPLICATE_CHANNELS])

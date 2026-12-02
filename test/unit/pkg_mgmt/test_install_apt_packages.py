@@ -1,12 +1,11 @@
 from unittest.mock import (
+    ANY,
+    MagicMock,
     call,
 )
 
 import pytest
 
-from exasol.exaslpm.model.package_file_config import (
-    AptPackage,
-)
 from exasol.exaslpm.pkg_mgmt.context.cmd_executor import (
     CommandFailedException,
 )
@@ -14,8 +13,8 @@ from exasol.exaslpm.pkg_mgmt.install_apt_packages import *
 
 
 def test_empty_packages(context_mock):
-    aptPackages = AptPackages(packages=[])
-    install_apt_packages(aptPackages, context_mock)
+    apt_packages = AptPackages(packages=[])
+    install_apt_packages(apt_packages, context_mock)
 
     assert context_mock.cmd_logger.mock_calls == [
         call.warn("Got an empty list of AptPackages"),
@@ -27,8 +26,8 @@ def test_install_apt_packages(context_mock):
         AptPackage(name="curl", version="7.68.0"),
         AptPackage(name="requests", version="2.25.1"),
     ]
-    aptPackages = AptPackages(packages=pkgs)
-    install_apt_packages(aptPackages, context_mock)
+    apt_packages = AptPackages(packages=pkgs)
+    install_apt_packages(apt_packages, context_mock)
     assert context_mock.cmd_executor.mock_calls == [
         call.execute(["apt-get", "-y", "update"], env=None),
         call.execute().print_results(),
@@ -40,6 +39,7 @@ def test_install_apt_packages(context_mock):
                 "-V",
                 "-y",
                 "--no-install-recommends",
+                *exclude_doc_options(),
                 "curl=7.68.0",
                 "requests=2.25.1",
             ],
@@ -65,6 +65,56 @@ def test_install_apt_packages(context_mock):
     ]
 
 
+def test_install_apt_packages_with_wildcard(context_mock):
+    run_cmd_result = context_mock.cmd_executor.execute.return_value
+    madison_cmd_result = MagicMock()
+
+    def consume_results_side_effect(stdout_cb, _):
+        stdout_cb(
+            "curl | 7.68.0-1ubuntu2.25 | http://archive.ubuntu.com/ubuntu jammy-updates/main amd64 Packages"
+        )
+        return 0
+
+    madison_cmd_result.consume_results.side_effect = consume_results_side_effect
+
+    def execute_side_effect(cmd, **_):
+        if cmd == ["apt-cache", "-o", "quiet=0", "madison", "curl"]:
+            return madison_cmd_result
+        return run_cmd_result
+
+    context_mock.cmd_executor.execute.side_effect = execute_side_effect
+
+    pkgs = [
+        AptPackage(name="curl", version="7.68.*"),
+        AptPackage(name="requests", version="2.25.1"),
+    ]
+    apt_packages = AptPackages(packages=pkgs)
+    install_apt_packages(apt_packages, context_mock)
+    assert context_mock.cmd_executor.execute.call_args_list == [
+        call(["apt-get", "-y", "update"], env=None),
+        call(["apt-cache", "-o", "quiet=0", "madison", "curl"]),
+        call(
+            [
+                "apt-get",
+                "install",
+                "-V",
+                "-y",
+                "--no-install-recommends",
+                *exclude_doc_options(),
+                "curl=7.68.0-1ubuntu2.25",
+                "requests=2.25.1",
+            ],
+            env=None,
+        ),
+        call(["apt-get", "-y", "clean"], env=None),
+        call(["apt-get", "-y", "autoremove"], env=None),
+        call(["locale-gen", "en_US.UTF-8"], env=None),
+        call(["update-locale", "LC_ALL=en_US.UTF-8"], env=None),
+        call(["ldconfig"], env=None),
+    ]
+    madison_cmd_result.consume_results.assert_called_once_with(ANY, ANY)
+
+
 class FailCommandResult:
     def __init__(self, ret_code):
         self._ret_code = ret_code
@@ -81,7 +131,7 @@ class FailCommandExecutor:
         self.fail_step = fail_at_step
         self.count = 0
 
-    def execute(self, cmd, env):
+    def execute(self, _, **__):
         self.count += 1
         step_index = self.count - 1
         if step_index == self.fail_step:
@@ -120,9 +170,35 @@ def test_install_apt_packages_negative_cases(context_mock, fail_step, expected_e
         AptPackage(name="curl", version="7.68.0"),
         AptPackage(name="requests", version="2.25.1"),
     ]
-    aptPackages = AptPackages(packages=pkgs)
+    apt_packages = AptPackages(packages=pkgs)
 
     with pytest.raises(CommandFailedException):
-        install_apt_packages(aptPackages, context)
+        install_apt_packages(apt_packages, context)
 
     context.cmd_logger.err.assert_any_call(expected_error)
+
+
+@pytest.mark.parametrize(
+    "doc_option_param", [DocOption.MINIMIZE, DocOption.SYSTEM_DEFAULT]
+)
+def test_install_apt_no_doc(context_mock, doc_option_param):
+    pkgs = [
+        AptPackage(name="curl", version="7.68.0"),
+    ]
+    apt_packages = AptPackages(packages=pkgs, doc_option=doc_option_param)
+
+    install_apt_packages(apt_packages, context_mock)
+
+    install_call = context_mock.cmd_executor.mock_calls[3]  # 4th is install cmd
+    install_cmd = install_call[1][0]
+
+    if doc_option_param == DocOption.MINIMIZE:
+        for option in exclude_doc_options():
+            assert option in install_cmd, f"Expected {option} in install command"
+    if doc_option_param == DocOption.SYSTEM_DEFAULT:
+        assert (
+            "Dpkg::Options::=--path-exclude" not in install_cmd
+        ), "No exclude doc options in install command shall be there"
+
+    # Packages shall still be installed
+    assert "curl=7.68.0" in install_cmd

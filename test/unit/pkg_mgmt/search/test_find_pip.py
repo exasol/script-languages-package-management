@@ -19,16 +19,17 @@ def test_find_pip_empty():
 
 @dataclass
 class TestPhaseData:
+    __test__ = False
     phase_name: str
     enable_apt: bool = False
     enable_pip: bool = False
 
 
-def _make_phase(phase: TestPhaseData) -> Phase:
+def _make_phase(phase_data: TestPhaseData) -> Phase:
     phase = Phase(
-        name=phase.phase_name,
-        apt=AptPackages(packages=[]) if phase.enable_apt else None,
-        tools=Tools(pip=Pip(version="1.2.3")) if phase.enable_pip else None,
+        name=phase_data.phase_name,
+        apt=AptPackages(packages=[]) if phase_data.enable_apt else None,
+        tools=Tools(pip=Pip(version="1.2.3")) if phase_data.enable_pip else None,
     )
     return phase
 
@@ -96,6 +97,6 @@ def test_find_pip(phases):
     ],
 )
 def test_find_pip_unique(phases):
-    expected_err = rf"Found more than one result for pip: [Pip(version='1.2.3', needs_break_system_packages=False, comment=None), Pip(version='1.2.3', needs_break_system_packages=False, comment=None)]"
+    expected_err = r"Found more than one result for pip: [Pip(version='1.2.3', needs_break_system_packages=False, comment=None), Pip(version='1.2.3', needs_break_system_packages=False, comment=None)]"
     with pytest.raises(ValueError, match=re.escape(expected_err)):
         find_pip(phases)

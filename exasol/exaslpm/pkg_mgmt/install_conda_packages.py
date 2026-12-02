@@ -6,6 +6,7 @@ from exasol.exaslpm.model.package_file_config import (
     CondaPackage,
     Phase,
 )
+from exasol.exaslpm.pkg_mgmt.context.cmd_executor import CommandFailedException
 from exasol.exaslpm.pkg_mgmt.context.context import Context
 from exasol.exaslpm.pkg_mgmt.install_common import (
     CommandExecInfo,
@@ -21,7 +22,7 @@ from exasol.exaslpm.pkg_mgmt.search.search_cache import SearchCache
 
 def _prepare_all_cmds(
     conda_package_file: pathlib.Path,
-    all_channels: set[str],
+    all_channels: list[str],
     conda_binary: CondaBinary,
     search_cache: SearchCache,
 ) -> list[CommandExecInfo]:
@@ -78,7 +79,13 @@ def install_conda_packages(search_cache: SearchCache, phase: Phase, ctx: Context
                 temp_file.path, all_channels, phase.conda.binary, search_cache
             )
 
-            for cmd in cmds:
-                run_cmd(cmd, ctx)
+            try:
+                for cmd in cmds:
+                    run_cmd(cmd, ctx)
+            except CommandFailedException as e:
+                ctx.cmd_logger.err(
+                    f"Failed while installing conda packages: \n{temp_file.content}"
+                )
+                raise e
     else:
         ctx.cmd_logger.warn("Got an empty list of CondaPackages")

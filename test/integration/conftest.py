@@ -1,5 +1,10 @@
 from collections.abc import Iterator
 from pathlib import Path
+
+import pytest
+
+from exasol.exaslpm.pkg_mgmt.context.context import Context
+from exasol.exaslpm.pkg_mgmt.context.history_file_manager import HistoryFileManager
 from test.integration.cli_helper import CliHelper
 from test.integration.docker_test_environment.docker_command_executor import (
     DockerCommandExecutor,
@@ -22,11 +27,6 @@ from test.integration.docker_test_environment.docker_test_image_builder import (
 )
 from test.integration.docker_test_environment.test_logger import TestLogger
 
-import pytest
-
-from exasol.exaslpm.pkg_mgmt.context.context import Context
-from exasol.exaslpm.pkg_mgmt.context.history_file_manager import HistoryFileManager
-
 pytest_plugins = ["test.integration.package_fixtures"]
 
 
@@ -35,7 +35,7 @@ def pytest_addoption(parser):
         "--test-image-ubuntu-version",
         action="store",
         help="Ubuntu version to use for testing",
-        default="24.04",
+        default="26.04",
     )
     parser.addoption(
         "--keep-docker-image",
@@ -141,3 +141,19 @@ def docker_executor_context(
         file_downloader=docker_file_downloader,
         temp_file_provider=docker_temp_file_provider,
     )
+
+
+def pytest_collection_finish(session: pytest.Session) -> None:
+    integration_dir = Path(__file__).parent
+    required_markers = {"via_binary", "via_command_executor"}
+    unmarked = [
+        item.nodeid
+        for item in session.items
+        if Path(item.fspath).is_relative_to(integration_dir)
+        and not (required_markers & {m.name for m in item.iter_markers()})
+    ]
+    if unmarked:
+        pytest.fail(
+            "The following integration tests are missing a required marker "
+            f"({', '.join(sorted(required_markers))}):\n" + "\n".join(unmarked)
+        )

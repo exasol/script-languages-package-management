@@ -1,20 +1,19 @@
 import io
 import json
+import shlex
 import tarfile
 from os import PathLike
 from pathlib import Path
-from test.integration.docker_test_environment.exaslpm_info import ExaslpmInfo
 
 from docker.models.containers import Container
 
 from exasol.exaslpm.model.package_file_config import (
     AptPackage,
     CondaPackage,
-    Micromamba,
     PipPackage,
     RPackage,
 )
-from exasol.exaslpm.pkg_mgmt.micromamba_env import create_mamba_env_variables
+from test.integration.docker_test_environment.exaslpm_info import ExaslpmInfo
 
 
 class DockerTestContainer:
@@ -29,7 +28,7 @@ class DockerTestContainer:
         environment: dict[str, str] | None = None,
         workdir: str = None,
     ) -> tuple[int, str]:
-        (exit_code, output) = self.container.exec_run(
+        exit_code, output = self.container.exec_run(
             param_list, environment=environment, workdir=workdir
         )
         if check_exit_code:
@@ -39,12 +38,11 @@ class DockerTestContainer:
     def run_exaslpm(
         self, param_list: list[str], check_exit_code: bool = True
     ) -> tuple[int, str]:
-        (exit_code, output) = self.container.exec_run(
-            [str(self.exaslpm_info.exaslpm_path_in_container)] + param_list
+        param_list.insert(0, str(self.exaslpm_info.exaslpm_path_in_container))
+        return self.run_in_login_shell(
+            param_list,
+            check_exit_code,
         )
-        if check_exit_code:
-            assert exit_code == 0, output.decode("utf-8")
-        return exit_code, output.decode("utf-8")
 
     def remove(self) -> None:
         self.container.remove(force=True)
@@ -96,30 +94,26 @@ class DockerTestContainer:
             PipPackage(name=pkg["name"], version=pkg["version"]) for pkg in packages
         ]
 
-    def run_in_mamba_env(
+    def run_in_login_shell(
         self,
-        param_list: list[str],
-        micromamba: Micromamba,
+        cmd: list[str],
         check_exit_code: bool = True,
     ) -> tuple[int, str]:
         return self.run(
-            param_list,
+            ["bash", "-l", "-c", shlex.join(cmd)],
             check_exit_code=check_exit_code,
-            environment=create_mamba_env_variables(micromamba),
         )
 
-    def list_conda_packages(
-        self, binary: Path, micromamba: Micromamba
-    ) -> list[CondaPackage]:
-        _, out = self.run_in_mamba_env(
+    def list_conda_packages(self, binary: Path) -> list[CondaPackage]:
+        _, out = self.run_in_login_shell(
             [
                 str(binary),
                 "list",
                 "--json",
-            ],
-            micromamba,
+            ]
         )
-        packages = json.loads(out.strip())
+        json_data = out.strip()
+        packages = json.loads(json_data)
         return [
             CondaPackage(
                 name=pkg["name"],

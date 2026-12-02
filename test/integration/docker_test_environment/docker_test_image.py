@@ -1,9 +1,9 @@
+from docker.models.images import Image
+
 from test.integration.docker_test_environment.docker_test_container import (
     DockerTestContainer,
 )
 from test.integration.docker_test_environment.exaslpm_info import ExaslpmInfo
-
-from docker.models.images import Image
 
 
 class DockerTestImage:

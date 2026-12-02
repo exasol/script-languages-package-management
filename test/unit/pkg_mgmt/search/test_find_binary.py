@@ -1,7 +1,4 @@
 from pathlib import Path
-from test.unit.pkg_mgmt.utils import (
-    create_tools_for_binary_type,
-)
 
 import pytest
 
@@ -16,16 +13,19 @@ from exasol.exaslpm.pkg_mgmt.search.find_in_build_steps import (
     BinaryType,
     find_binary,
 )
+from test.unit.pkg_mgmt.utils import (
+    create_tools_for_binary_type,
+)
 
 TEST_BINARY_PATH = Path("some_binary_path")
 
 
 @pytest.fixture(
     params=[
-        (BinaryType.PYTHON),
-        (BinaryType.R),
-        (BinaryType.CONDA),
-        (BinaryType.MAMBA),
+        BinaryType.PYTHON,
+        BinaryType.R,
+        BinaryType.CONDA,
+        BinaryType.MAMBA,
     ],
     ids=[
         BinaryType.PYTHON.value,

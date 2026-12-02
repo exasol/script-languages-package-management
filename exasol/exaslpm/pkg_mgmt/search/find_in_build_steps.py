@@ -15,20 +15,20 @@ def find_phases_of_build_steps(
     current_build_step: BuildStep,
     current_phase_name: str,
 ) -> list[Phase]:
-    current_phase_indeces = [
+    current_phase_indices = [
         idx
         for idx, phase in enumerate(current_build_step.phases)
         if phase.name == current_phase_name
     ]
 
-    if len(current_phase_indeces) == 0:
+    if len(current_phase_indices) == 0:
         raise ValueError(
             f"Phase '{current_phase_name}' not found in given current build step'"
         )
 
     # Take first phase matching the names.
     # Duplicated phase names can be ignored as model validation will raise an exception if found
-    phases_of_current_build_step = current_build_step.phases[: current_phase_indeces[0]]
+    phases_of_current_build_step = current_build_step.phases[: current_phase_indices[0]]
     phases_of_previous_build_steps = [
         phase for build_step in previous_build_steps for phase in build_step.phases
     ]
@@ -66,13 +66,20 @@ def find_variable(variable_name: str, phases: list[Phase]) -> str:
     return result[0]
 
 
-def find_pip(phases: list[Phase]) -> Pip:
+def find_optional_pip(phases: list[Phase]) -> Pip | None:
     result = [phase.tools.pip for phase in phases if phase.tools and phase.tools.pip]
     if len(result) > 1:
         raise ValueError(f"Found more than one result for pip: {result}")
     if len(result) == 0:
-        raise ValueError("Pip not found")
+        return None
     return result[0]
+
+
+def find_pip(phases: list[Phase]) -> Pip:
+    result = find_optional_pip(phases)
+    if result is None:
+        raise ValueError("Pip not found")
+    return result
 
 
 def find_micromamba(phases: list[Phase]) -> Micromamba:

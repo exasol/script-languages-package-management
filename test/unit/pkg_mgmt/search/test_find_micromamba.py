@@ -19,18 +19,19 @@ def test_find_micromamba_empty():
 
 @dataclass
 class TestPhaseData:
+    __test__ = False
     phase_name: str
     enable_apt: bool = False
     enable_micromamba: bool = False
 
 
-def _make_phase(phase: TestPhaseData) -> Phase:
+def _make_phase(phase_data: TestPhaseData) -> Phase:
     phase = Phase(
-        name=phase.phase_name,
-        apt=AptPackages(packages=[]) if phase.enable_apt else None,
+        name=phase_data.phase_name,
+        apt=AptPackages(packages=[]) if phase_data.enable_apt else None,
         tools=(
             Tools(micromamba=Micromamba(version="1.2.3"))
-            if phase.enable_micromamba
+            if phase_data.enable_micromamba
             else None
         ),
     )
@@ -100,6 +101,6 @@ def test_find_micromamba(phases):
     ],
 )
 def test_find_variable_unique(phases):
-    expected_err = rf"Found more than one result for micromamba: [Micromamba(version='1.2.3', root_prefix=PosixPath('/opt/conda'), comment=None), Micromamba(version='1.2.3', root_prefix=PosixPath('/opt/conda'), comment=None)]"
+    expected_err = r"Found more than one result for micromamba: [Micromamba(version='1.2.3', root_prefix=PosixPath('/opt/conda'), env_name='base', comment=None), Micromamba(version='1.2.3', root_prefix=PosixPath('/opt/conda'), env_name='base', comment=None)]"
     with pytest.raises(ValueError, match=re.escape(expected_err)):
         find_micromamba(phases)

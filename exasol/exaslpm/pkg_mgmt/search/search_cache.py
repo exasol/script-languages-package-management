@@ -11,6 +11,7 @@ from exasol.exaslpm.pkg_mgmt.context.context import Context
 from exasol.exaslpm.pkg_mgmt.search.find_in_build_steps import (
     find_binary,
     find_micromamba,
+    find_optional_pip,
     find_phases_of_build_steps,
     find_pip,
     find_variable,
@@ -68,6 +69,15 @@ class SearchCache:
         return self._variables[variable_name]
 
     @property
+    def has_pip(self) -> bool:
+        if self._pip is not None:
+            return True
+        self._pip = find_optional_pip(
+            self._all_phases,
+        )
+        return self._pip is not None
+
+    @property
     def pip(self) -> Pip:
         if self._pip is None:
             self._pip = find_pip(self._all_phases)
@@ -82,3 +92,12 @@ class SearchCache:
     @property
     def all_phases(self) -> list[Phase]:
         return self._all_phases
+
+    @property
+    def all_variables(self) -> dict[str, str]:
+        return {
+            key: value
+            for phase in self.all_phases
+            if phase.variables is not None
+            for key, value in phase.variables.items()
+        }

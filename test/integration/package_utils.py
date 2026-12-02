@@ -1,4 +1,5 @@
 import re
+from copy import copy
 from typing import Any
 
 from packaging.specifiers import SpecifierSet
@@ -9,6 +10,7 @@ from exasol.exaslpm.model.package_file_config import (
     Package,
     PipPackage,
 )
+from exasol.exaslpm.pkg_mgmt.search.apt_madison_parser import MadisonData
 
 
 class ContainsPackages:
@@ -22,10 +24,12 @@ class ContainsPackages:
 
     @staticmethod
     def _compare_package(expected: Package, installed: Package) -> bool:
-        if expected.version and expected.version != installed.version:
-            return False
-
-        return expected.name.lower() == installed.name.lower()
+        version_matches = (
+            MadisonData.is_match(installed.version, expected.version)
+            if expected.version
+            else True
+        )
+        return version_matches and expected.name.lower() == installed.name.lower()
 
     def __eq__(self, installed_packages: Any) -> bool:
         if not isinstance(installed_packages, list):
@@ -89,15 +93,38 @@ class ContainsCondaPackages:
     @staticmethod
     def _compare_package(expected: CondaPackage, installed: CondaPackage) -> bool:
 
+        def normalized_version(version: str) -> str:
+            # Remove possible conda build restrictions e.g. =22.0.0=h552f9d5_3_cuda => =22.0.0
+            # Strategy is to find index of first digit (index=1 in above example)
+            # and then search for '=' starting from this position in string.
+            # Of '=' was found, cut off everything behind '='
+            first_digit_index = -1
+
+            for index, char in enumerate(version):
+                if char.isdigit():
+                    first_digit_index = index
+                    break
+            if first_digit_index == -1:
+                # Got something really strange
+                return version
+
+            conda_build_start = expected.version.find("=", first_digit_index)
+            return (
+                expected.version[:conda_build_start]
+                if conda_build_start != -1
+                else expected.version
+            )
+
         if not expected.name.lower() == installed.name.lower():
             return False
 
         if expected.version:
-            # SpecifierSet does not work with specs like "1.2.*", but works with "==1.2.*"
+            normalized_version = normalized_version(copy(expected.version))
+            # SpecifierSet does not work with specs like "=1.2.*", but works with "==1.2.*"
             version_restriction = (
-                f"={expected.version}"
-                if expected.version[0] == "=" and expected.version[1].isdigit()
-                else expected.version
+                f"={normalized_version}"
+                if normalized_version[0] == "=" and normalized_version[1].isdigit()
+                else normalized_version
             )
             if Version(installed.version) not in SpecifierSet(version_restriction):
                 return False

@@ -6,6 +6,7 @@ import time
 from collections.abc import Iterator
 from io import TextIOBase
 from pathlib import Path
+
 from test.integration.docker_test_environment.docker_test_container import (
     DockerTestContainer,
 )
@@ -35,6 +36,10 @@ class DockerTempFileProvider:
                 file_name=self.path.name,
                 content=self.local_path.read_bytes(),
             )
+
+        @property
+        def content(self) -> str:
+            return self.local_path.read_text()
 
     @staticmethod
     def _make_unique_filename(prefix: str, suffix: str) -> str:
