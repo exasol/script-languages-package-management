@@ -1,10 +1,4 @@
 import json
-from test.unit.test_data import (
-    TEST_BUILD_STEP_LIST_ALL_INSTALLED_PACKAGES_APT,
-    TEST_BUILD_STEP_LIST_ALL_INSTALLED_PACKAGES_CONDA,
-    TEST_BUILD_STEP_LIST_ALL_INSTALLED_PACKAGES_PIP,
-    TEST_BUILD_STEP_LIST_ALL_INSTALLED_PACKAGES_R,
-)
 from unittest.mock import (
     MagicMock,
     call,
@@ -21,6 +15,12 @@ from exasol.exaslpm.model.package_file_config import (
 )
 from exasol.exaslpm.pkg_mgmt.list_all_installed_packages import (
     list_all_installed_packages,
+)
+from test.unit.test_data import (
+    TEST_BUILD_STEP_LIST_ALL_INSTALLED_PACKAGES_APT,
+    TEST_BUILD_STEP_LIST_ALL_INSTALLED_PACKAGES_CONDA,
+    TEST_BUILD_STEP_LIST_ALL_INSTALLED_PACKAGES_PIP,
+    TEST_BUILD_STEP_LIST_ALL_INSTALLED_PACKAGES_R,
 )
 
 

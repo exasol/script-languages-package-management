@@ -3,10 +3,11 @@ import subprocess
 import uuid
 from inspect import cleandoc
 from pathlib import Path
-from test.integration.docker_test_environment.docker_test_image import DockerTestImage
-from test.integration.docker_test_environment.exaslpm_info import ExaslpmInfo
 
 import docker
+
+from test.integration.docker_test_environment.docker_test_image import DockerTestImage
+from test.integration.docker_test_environment.exaslpm_info import ExaslpmInfo
 
 
 def _build_binary(target_path: Path, target_exec_bin_name: str):

@@ -1,3 +1,11 @@
+import pytest
+
+from exasol.exaslpm.model.package_file_config import AptPackage
+from exasol.exaslpm.pkg_mgmt.context.context import Context
+from exasol.exaslpm.pkg_mgmt.search.apt_madison_parser import (
+    MadisonExecutor,
+    MadisonParser,
+)
 from test.integration.docker_test_environment.docker_command_executor import (
     DockerCommandExecutor,
 )
@@ -7,15 +15,6 @@ from test.integration.docker_test_environment.docker_test_container import (
 from test.integration.docker_test_environment.test_logger import (
     LogCollector,
     TestLogger,
-)
-
-import pytest
-
-from exasol.exaslpm.model.package_file_config import AptPackage
-from exasol.exaslpm.pkg_mgmt.context.context import Context
-from exasol.exaslpm.pkg_mgmt.search.apt_madison_parser import (
-    MadisonExecutor,
-    MadisonParser,
 )
 
 pytestmark = pytest.mark.via_command_executor

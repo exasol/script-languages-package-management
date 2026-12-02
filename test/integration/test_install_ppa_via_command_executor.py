@@ -1,10 +1,10 @@
+import pytest
+
 from test.integration.docker_test_environment.test_logger import (
     LogCollector,
     StringMatchCounter,
 )
 from test.integration.package_utils import ContainsPackages
-
-import pytest
 
 pytestmark = pytest.mark.via_command_executor
 

@@ -2,7 +2,6 @@ import contextlib
 import os
 import subprocess
 import sys
-from test.unit.pkg_mgmt.utils import _named_params
 from unittest.mock import (
     MagicMock,
     call,
@@ -15,6 +14,7 @@ from exasol.exaslpm.pkg_mgmt.context.cmd_executor import (
     CommandLogger,
     CommandResult,
 )
+from test.unit.pkg_mgmt.utils import _named_params
 
 
 def mock_command_result(logger: CommandLogger):

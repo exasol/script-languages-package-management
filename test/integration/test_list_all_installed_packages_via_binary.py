@@ -1,9 +1,4 @@
 from pathlib import Path
-from test.integration.package_utils import (
-    ContainsCondaPackages,
-    ContainsPackages,
-    ContainsPipPackages,
-)
 
 import pytest
 import yaml
@@ -15,6 +10,11 @@ from exasol.exaslpm.model.package_file_config import (
     RPackage,
 )
 from exasol.exaslpm.model.serialization import to_yaml_str
+from test.integration.package_utils import (
+    ContainsCondaPackages,
+    ContainsPackages,
+    ContainsPipPackages,
+)
 
 pytestmark = pytest.mark.via_binary
 

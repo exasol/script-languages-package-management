@@ -1,7 +1,6 @@
 import platform
 from copy import deepcopy
 from pathlib import Path
-from test.integration.export_variables_common import PreparedVariables
 
 import pytest
 from packaging.version import Version
@@ -27,6 +26,7 @@ from exasol.exaslpm.model.package_file_config import (
     Tools,
     ValidationConfig,
 )
+from test.integration.export_variables_common import PreparedVariables
 
 APT_PACKAGE_DEFS = {
     "26.04": {

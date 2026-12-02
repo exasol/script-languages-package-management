@@ -4,11 +4,12 @@ import secrets
 import time
 from collections.abc import Iterator
 from pathlib import Path
+
+import requests
+
 from test.integration.docker_test_environment.docker_test_container import (
     DockerTestContainer,
 )
-
-import requests
 
 
 class DockerFileDownloader:

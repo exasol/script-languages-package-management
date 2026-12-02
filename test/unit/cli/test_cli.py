@@ -1,9 +1,8 @@
-from test.unit.cli.cli_runner import CliRunner
-
 import pytest
 
 import exasol.exaslpm.cli as cli
 from exasol.exaslpm import __version__ as exaslpm_version
+from test.unit.cli.cli_runner import CliRunner
 
 
 @pytest.fixture

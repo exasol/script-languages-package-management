@@ -1,8 +1,4 @@
 from pathlib import Path
-from test.integration.docker_test_environment.docker_test_container import (
-    DockerTestContainer,
-)
-from test.integration.package_utils import ContainsPackages
 
 import pytest
 import yaml
@@ -12,6 +8,10 @@ from exasol.exaslpm.model.package_file_config import (
     PackageFile,
 )
 from exasol.exaslpm.model.serialization import to_yaml_str
+from test.integration.docker_test_environment.docker_test_container import (
+    DockerTestContainer,
+)
+from test.integration.package_utils import ContainsPackages
 
 pytestmark = pytest.mark.via_binary
 

@@ -2,7 +2,6 @@ from pathlib import (
     Path,
     PosixPath,
 )
-from test.unit.pkg_mgmt.utils import _named_params
 from unittest.mock import (
     call,
 )
@@ -18,6 +17,7 @@ from exasol.exaslpm.model.package_file_config import (
 )
 from exasol.exaslpm.pkg_mgmt.constants import MICROMAMBA_PATH
 from exasol.exaslpm.pkg_mgmt.install_micromamba import install_micromamba
+from test.unit.pkg_mgmt.utils import _named_params
 
 
 def test_install_micromamba_empty_no_history(context_mock):
