@@ -1,12 +1,13 @@
 from copy import deepcopy
 from pathlib import Path
+
+import pytest
+
 from test.integration.docker_test_environment.docker_test_container import (
     DockerTestContainer,
 )
 from test.integration.docker_test_environment.test_logger import LogCollector
 from test.integration.package_utils import ContainsPipPackages
-
-import pytest
 
 pytestmark = pytest.mark.via_command_executor
 

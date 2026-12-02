@@ -1,5 +1,4 @@
 from pathlib import Path
-from test.unit.pkg_mgmt.utils import _named_params
 from unittest.mock import (
     call,
 )
@@ -15,6 +14,7 @@ from exasol.exaslpm.model.package_file_config import (
 )
 from exasol.exaslpm.pkg_mgmt.install_pip import install_pip
 from exasol.exaslpm.pkg_mgmt.search.search_cache import SearchCache
+from test.unit.pkg_mgmt.utils import _named_params
 
 
 def test_install_pip_empty_no_history(context_mock):

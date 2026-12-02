@@ -1,7 +1,8 @@
 from pathlib import Path
-from test.integration.package_utils import ContainsPackages
 
 import pytest
+
+from test.integration.package_utils import ContainsPackages
 
 pytestmark = pytest.mark.via_binary
 

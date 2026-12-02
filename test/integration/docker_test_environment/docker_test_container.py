@@ -4,7 +4,6 @@ import shlex
 import tarfile
 from os import PathLike
 from pathlib import Path
-from test.integration.docker_test_environment.exaslpm_info import ExaslpmInfo
 
 from docker.models.containers import Container
 
@@ -14,6 +13,7 @@ from exasol.exaslpm.model.package_file_config import (
     PipPackage,
     RPackage,
 )
+from test.integration.docker_test_environment.exaslpm_info import ExaslpmInfo
 
 
 class DockerTestContainer:

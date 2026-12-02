@@ -1,14 +1,3 @@
-from test.unit.model.build_test_matrix import (
-    MatrixTestSetItem,
-    build_test_matrix,
-    package_without_version,
-)
-from test.unit.test_data import (
-    TEST_BUILD_STEP,
-    TEST_BUILD_STEP_2,
-    TEST_BUILD_STEP_CONDA_DUPLICATE_CHANNELS,
-)
-
 import pytest
 
 from exasol.exaslpm.model.package_file_config import (
@@ -22,6 +11,16 @@ from exasol.exaslpm.model.package_file_config import (
     Phase,
 )
 from exasol.exaslpm.model.package_validation_error import PackageFileValidationError
+from test.unit.model.build_test_matrix import (
+    MatrixTestSetItem,
+    build_test_matrix,
+    package_without_version,
+)
+from test.unit.test_data import (
+    TEST_BUILD_STEP,
+    TEST_BUILD_STEP_2,
+    TEST_BUILD_STEP_CONDA_DUPLICATE_CHANNELS,
+)
 
 
 def test_find_in_single_build_step_model():

@@ -1,7 +1,6 @@
 import platform
 from copy import deepcopy
 from pathlib import Path
-from test.integration.export_variables_common import PreparedVariables
 
 import pytest
 from packaging.version import Version
@@ -27,6 +26,7 @@ from exasol.exaslpm.model.package_file_config import (
     Tools,
     ValidationConfig,
 )
+from test.integration.export_variables_common import PreparedVariables
 
 APT_PACKAGE_DEFS = {
     "26.04": {
@@ -44,7 +44,7 @@ APT_PACKAGE_DEFS = {
             version="1.0.8-*",
         ),
         "ca-certificates": AptPackage(
-            name="ca-certificates", version="20260816ubuntu0.26.04.2"
+            name="ca-certificates", version="20261130ubuntu0.26.04.1"
         ),
         "build-essential": AptPackage(name="build-essential", version="12.12ubuntu*"),
         "git": AptPackage(name="git", version="1:2.53.0-1ubuntu*"),
@@ -74,7 +74,7 @@ APT_PACKAGE_DEFS = {
             version="1.0.8-*",
         ),
         "ca-certificates": AptPackage(
-            name="ca-certificates", version="20260816ubuntu0.24.04.2"
+            name="ca-certificates", version="20261130ubuntu0.24.04.1"
         ),
         "build-essential": AptPackage(name="build-essential", version="12.10ubuntu*"),
         "git": AptPackage(name="git", version="1:2.43.0-1ubuntu*"),
@@ -103,7 +103,7 @@ APT_PACKAGE_DEFS = {
             version="1.0.8-*",
         ),
         "ca-certificates": AptPackage(
-            name="ca-certificates", version="20260816ubuntu0.22.04.2"
+            name="ca-certificates", version="20261130ubuntu0.22.04.1"
         ),
         "build-essential": AptPackage(name="build-essential", version="12.9ubuntu*"),
         "git": AptPackage(name="git", version="1:2.34.1-1ubuntu*"),

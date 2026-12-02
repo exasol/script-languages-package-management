@@ -1,7 +1,7 @@
 [project]
 name = "exasol-script-languages-package-management"
 version = "2.0.0"
-requires-python = ">=3.11,<3.15"
+requires-python = ">=3.11.5,<3.15"
 description = "This project provides a unified way of installing different packages from sources like conda, apt and PyPi"
 authors = [
     {name = "Exasol AG", email = "opensource@exasol.com"},
@@ -25,7 +25,7 @@ homepage = "https://github.com/exasol/script-languages-package-management"
 [dependency-groups]
 
 dev = [
-    "exasol-toolbox >=10.2.1, <11",
+    "exasol-toolbox >=13.0.0, <14",
     "pyinstaller >=6.20.0, <7.0.0",
     "types-pyinstaller >=6.19.0.20260408, <7.0.0.0",
     "types-requests >=2.33.0.20260408, <3.0.0",
