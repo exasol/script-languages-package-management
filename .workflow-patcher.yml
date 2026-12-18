@@ -1,10 +1,11 @@
 workflows:
-  - name: build-and-publish
+  - name: cd
     step_customizations:
       - action: INSERT_AFTER
-        job: build-and-publish
+        job: create-github-release
         step_id: publish-release-to-github
         content:
+
           - name: GitHub Latest tag
             id: push-latest-tag
             continue-on-error: true
@@ -19,3 +20,5 @@ workflows:
                   -f ref=refs/tags/latest -f sha="${GITHUB_SHA}"
               fi
               echo "Updated latest tag to ${GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"
+
+
